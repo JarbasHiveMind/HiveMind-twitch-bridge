@@ -34,7 +34,7 @@ throwaway Twitch account used only for the bot.
 
 - The bot's **OAuth token**, **nick**, and target **channel** (from step 1).
 - A running **HiveMind hub** (`hivemind-core`) you can reach.
-- Python 3.10+. Runtime dependencies: `hivemind-bus-client`, `ovos-bus-client`,
+- Python 3.11+. Runtime dependencies: `hivemind-bus-client`, `ovos-bus-client`,
   `ovos-utils`.
 
 ## 3. Register the bridge on the hub
