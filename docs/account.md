@@ -1,0 +1,34 @@
+# Twitch account
+<!-- agent-hint
+covers: how to get the bot account and its chat token, and who can reach the server
+source: twitch_bridge/twitch.py
+generated: no
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/account.md | sort -u); do grep -qF -- "\"$f\"" twitch_bridge/__main__.py || case $f in --app|--shared|--name|--allow|--allow-weak-password|--access-key|--prerelease|--key|--password|--host|--port|--publish) ;; *) exit 1;; esac; done
+see: setup.md
+-->
+
+The bridge logs in to Twitch chat with a token. This page tells you what you must have.
+
+## The account and the token
+
+1. Make a Twitch account for the bot.
+2. Get a user access token for that account with the scopes `chat:read` and `chat:edit`. See [Twitch chat authentication](https://dev.twitch.tv/docs/irc/authenticate-bot/).
+3. Give the token to `--oauth` with the prefix `oauth:`. Give the login name of the account to `--nickname`.
+4. Give the channel name without `#` to `--channel`.
+
+The bridge connects to `irc.twitch.tv` on port 6667 without TLS ([issue 52](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/52)). Use an account that you made only for the bot.
+
+## Test the token without a HiveMind server
+
+`examples/echobot.py` sends each chat message back to the channel. Set `PASS` and `CHANNELNAME` in the file, then run it:
+
+```bash
+python examples/echobot.py
+```
+
+## Who can reach the server
+
+Each person in the chat who writes a trigger tag can send utterances to your server. The command has no option to limit the persons.
+
+---
+[Home](index.md) · [Server setup →](setup.md)

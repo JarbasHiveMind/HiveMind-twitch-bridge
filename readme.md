@@ -1,103 +1,80 @@
 # HiveMind Twitch Bridge
+<!-- agent-hint
+covers: what the bridge is, how to install it and one quickstart
+source: twitch_bridge/__main__.py, pyproject.toml
+generated: no
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" readme.md | sort -u); do grep -qF -- "\"$f\"" twitch_bridge/__main__.py || case $f in --app|--shared|--name|--allow|--allow-weak-password|--access-key|--prerelease|--key|--password|--host|--port|--publish) ;; *) exit 1;; esac; done
+see: docs/index.md
+-->
 
-This bridge relays a [Twitch](https://twitch.tv) channel's chat to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) hub.
+This bridge connects the chat of a [Twitch](https://twitch.tv) channel to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) server (`hivemind-core`). A user writes a message with a trigger tag. The bridge sends the text to the server, and posts the spoken reply in the chat. The bridge is a HiveMind satellite.
 
-The bridge is a HiveMind **satellite**. Its input and output are Twitch IRC chat instead of a microphone. A chat message that carries a trigger tag becomes an utterance sent to the hub. The hub's spoken reply is echoed back into the channel, addressed to the user. Any HiveMind hub, and the OVOS skills behind it, becomes a Twitch chat bot.
-
+```text
+Twitch chat (IRC)  <->  hivemind-twitch-bridge  <->  hivemind-core
 ```
-Twitch chat (IRC)  ⇄  HiveMind-twitch-bridge  ⇄  HiveMind hub  ⇄  OVOS skills
-```
 
-![](./twitch.png)
-![](./bridge.png)
+![The bridge logo](./twitch.png)
 
-## Prerequisites
+## Known defects
 
-- A running **HiveMind hub** ([hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core)) reachable over the network, and a **HiveMind access key** for this bridge (`hivemind-core add-client`).
-- A **Twitch account** for the bot and a chat **OAuth token** for it. Generate one at <https://twitchapps.com/tmi/> (the token has the form `oauth:...`).
-- The **channel name** whose chat the bot should join.
+- A message that contains `:` arrives cut ([issue 50](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/50)).
+- A lost Twitch connection is not recovered, and the process continues to run ([issue 51](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/51)).
+- The bridge connects to Twitch without TLS, so the token travels in clear text ([issue 52](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/52)).
+
+## Requirements
+
+- Python 3.10 or later.
+- A `hivemind-core` server that the bridge can reach.
+- A Twitch account for the bot, with a chat token. See [Twitch account](docs/account.md).
 
 ## Install
 
-Install from a checkout:
-
 ```bash
-git clone https://github.com/JarbasHiveMind/HiveMind-twitch-bridge
-cd HiveMind-twitch-bridge
-pip install .
+uv pip install --prerelease=allow HiveMind-twitch-bridge
 ```
-
-This installs the `hivemind-twitch-bridge` console entry point. Runtime dependencies: `hivemind-bus-client`, `ovos-bus-client`, `ovos-utils`.
 
 ## Quickstart
 
-**1. Register the bridge on the hub** (where `hivemind-core` is installed):
+On the server, add a client for the bridge. The command makes the access key and the password:
 
 ```bash
-hivemind-core add-client --name twitch-bridge \
-  --access-key "your-access-key" --password "your-password"
+hivemind-core add-client --name twitch-bridge --allow recognizer_loop:utterance
 ```
 
-**2. Run it.** The bridge connects to the hub as a satellite and joins the Twitch channel:
+```text
+Database backend: SQLiteDB
+Credentials added to database!
+
+Node ID: 4
+Admin Privileges: False
+Friendly Name: twitch-bridge
+Access Key: ebb82633f97f175864e13d36ed354bdf
+Password: 26f63318a9b601fe2b434991e0f6e240
+Allowed Message Types: recognizer_loop:utterance
+```
+
+On the bridge machine, start the bridge:
 
 ```bash
 hivemind-twitch-bridge \
-  --channel your_channel \
-  --oauth oauth:your_chat_token \
-  --tag @bot --tag @jarbas \
-  --host wss://127.0.0.1 --port 5678 \
-  --access-key your-access-key --password your-password
+  --channel your_channel --nickname your_bot_login \
+  --oauth "oauth:<token>" --tag @bot \
+  --access-key "<access key>" --password "<password>" \
+  --host ws://192.168.1.100
 ```
 
-You can also call `connect_twitch_to_hivemind(...)` from `twitch_bridge.__main__` directly in Python.
-
-**3. Send a message.** In the channel's chat, include a trigger tag:
-
-```
-@bot what time is it?
-```
-
-The bridge strips the tag, forwards the message to the hub, and posts the reply back to the channel as `@user , <answer>`.
-
-## Configuration
-
-`hivemind-twitch-bridge` / `connect_twitch_to_hivemind(...)` options:
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--channel` | Twitch channel name to join | none |
-| `--oauth` | Twitch chat OAuth token (`oauth:...`) | none |
-| `--tag` | Trigger tag (repeatable). A chat message containing one is forwarded | `@bot` |
-| `--nickname` | Twitch bot nickname | `bot` |
-| `--lang` | Utterance language | `en-us` |
-| `--host` | HiveMind hub host (`wss://` / `ws://`) | `wss://127.0.0.1` |
-| `--port` | HiveMind hub port | `5678` |
-| `--access-key` | HiveMind access key | `None` |
-| `--password` | HiveMind password (the Noise PSK for a v3-Noise hub; required alongside `--access-key`) | `None` |
-| `--self-signed` | Accept self-signed SSL certificates | off |
-
-See [docs/configuration.md](docs/configuration.md) for the full parameter reference.
-
-## Troubleshooting
-
-- **Bot never answers**: confirm the chat message contains a trigger tag. Tags are matched case-insensitively and stripped before forwarding.
-- **Cannot connect to Twitch**: verify the OAuth token is current (regenerate at <https://twitchapps.com/tmi/>) and the channel name is spelled correctly.
-- **No reply posted**: confirm the hub is reachable and the access key is registered (`hivemind-core list-clients`), and that the hub produces a `speak` for the answer. The single most common cause is a missing `allow-msg` whitelist — a freshly added client is denied every message type by default; see [operator-setup.md](docs/operator-setup.md#whitelist-the-messages-the-bridge-sends).
-- **"invalid api key" on connect**: the bridge's `hivemind-bus-client` is too old for the hub's protocol version. Update it (`pip install -U hivemind-bus-client`).
-- **Hub rejects the connection after it was reinstalled or its identity changed**: the client pins the hub's Noise public key on first connect and refuses a hub presenting a different one. Run `hivemind-client reset-noise-pin` and reconnect.
+In the chat of the channel, write `@bot what time is it?`.
 
 ## Documentation
 
-- **[Setup walkthrough](docs/setup.md)**: from nothing to a working bot, step by step.
-- **[Operator setup](docs/operator-setup.md)**: getting the bot's Twitch account and chat OAuth token, registering the bridge on a HiveMind hub, the run command, security notes, and live-test environment variables.
-- **[Configuration reference](docs/configuration.md)**: every credential and parameter the bridge accepts.
-- **[Examples](docs/examples.md)**: a worked conversation and a standalone Twitch echo bot for testing credentials.
-
-## Related projects
-
-- [HiveMind-core](https://github.com/JarbasHiveMind/HiveMind-core): the HiveMind hub this bridge connects to.
-- [hivemind-websocket-client](https://github.com/JarbasHiveMind/hivemind-websocket-client): the client library the bridge uses to talk to the hub.
+| Page | What you get there |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order |
+| [Twitch account](docs/account.md) | The bot account, its token and who can reach the server |
+| [Server setup](docs/setup.md) | The full path from the server to the first reply |
+| [Configuration](docs/configuration.md) | Options, identity file, message flow |
+| [Troubleshooting](docs/troubleshooting.md) | Errors and their repair |
 
 ## License
 
-See [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).
