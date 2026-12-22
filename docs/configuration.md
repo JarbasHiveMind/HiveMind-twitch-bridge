@@ -3,7 +3,7 @@
 covers: each option of the command, which messages the bridge takes and what it posts
 source: twitch_bridge/__main__.py, twitch_bridge/__init__.py, twitch_bridge/twitch.py
 generated: no
-verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" twitch_bridge/__main__.py || case $f in --app|--shared|--name|--allow|--allow-weak-password|--access-key|--prerelease|--key|--password|--host|--port|--publish) ;; *) exit 1;; esac; done
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" twitch_bridge/__main__.py || case $f in --app|--shared|--name|--allow|--allow-weak-password|--access-key|--prerelease|--python|--key|--password|--host|--port|--publish) ;; *) exit 1;; esac; done
 see: troubleshooting.md
 -->
 
@@ -19,7 +19,7 @@ hivemind-twitch-bridge \
   --host ws://192.168.1.100 --port 5678 --lang en-us
 ```
 
-The help text of `--oauth` names a different web page. Get the token as [Twitch account](account.md) says.
+The help text of `--oauth` names `twitchapps.com/tmi`, and that token generator is discontinued ([issue 54](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/54)). Get the token as [Twitch account](account.md) says.
 
 ## Options
 
@@ -75,7 +75,7 @@ while True:
 
 ## Test against Twitch
 
-`tests/e2e/test_twitch_live.py` opens a real Twitch connection. It skips when `TWITCH_OAUTH`, `TWITCH_NICK` or `TWITCH_CHANNEL` is not set.
+`tests/e2e/test_twitch_live.py` opens a real Twitch connection. It skips when `TWITCH_OAUTH`, `TWITCH_NICK` or `TWITCH_CHANNEL` is not set. It needs a checkout and the `test` extra.
 
 | Variable | Meaning |
 | :--- | :--- |
@@ -85,7 +85,10 @@ while True:
 | `TWITCH_TRIGGER` | Optional trigger tag |
 
 ```bash
-pytest tests/e2e/test_twitch_live.py
+git clone https://github.com/JarbasHiveMind/HiveMind-twitch-bridge
+cd HiveMind-twitch-bridge
+uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
+.venv/bin/python -m pytest tests/e2e/test_twitch_live.py
 ```
 
 ---

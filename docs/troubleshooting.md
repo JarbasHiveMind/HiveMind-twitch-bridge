@@ -9,9 +9,13 @@ see: configuration.md
 
 Each section starts with what you see.
 
+## `HiveMind refused this identity: invalid api key`
+
+The access key is wrong, or the server does not know it. Give the bridge the access key that `add-client` printed for it. `hivemind-core list-clients` on the server lists the registered clients.
+
 ## The bot stops answering
 
-The log shows `Socket error`. The listener does not recover ([issue 51](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/51)). Stop the bridge and start it again.
+The Twitch connection is lost, and the listener does not recover ([issue 51](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/51)). After a connection reset, the log shows `Socket error`. When Twitch closes the connection cleanly, the log shows nothing and the process uses CPU. Stop the bridge and start it again.
 
 ## A message arrives cut
 
@@ -34,10 +38,10 @@ The bridge has no access key or password. Give `--access-key` and `--password`, 
 
 ## The server refuses the client key
 
-The server records the key of a client on the first connection. A client with a new identity file has a new key. Remove the recorded key on the server, then start the bridge again:
+The server records the key of a client on the first connection. A client with a new identity file has a new key. Remove the recorded key on the server, then start the bridge again. `hivemind-core list-clients` shows the node ID of the client:
 
 ```bash
-hivemind-core reset-noise-pin 1
+hivemind-core reset-noise-pin "<node id>"
 ```
 
 ## The client refuses the server key
