@@ -1,10 +1,19 @@
 import socket
+import ssl
+import threading
+import time
+
 from ovos_utils.log import LOG
+
+CONNECT_TIMEOUT = 30
+# seconds to wait before a new connection: doubled after each failure
+MIN_RECONNECT_WAIT = 1
+MAX_RECONNECT_WAIT = 60
 
 
 class Twitch:
-    def __init__(self, channel, oauth, nickname="bot", port=6667,
-                 host="irc.twitch.tv"):
+    def __init__(self, channel, oauth, nickname="bot", port=6697,
+                 host="irc.chat.twitch.tv"):
         self.nickname = nickname
         self.channel = channel
         self.oauth = oauth
@@ -12,19 +21,28 @@ class Twitch:
         self.host = host
         self._connected = False
         self._running = False
-        self._socket = socket.socket()
+        self._socket = None
+        self._connect_lock = threading.Lock()
 
     def connect(self):
         # Connecting to Twitch IRC by passing credentials and
         # joining a certain channel
-        self._socket.connect((self.host, self.port))
-        self._socket.send(
-            b"PASS " + bytes(self.oauth, encoding="utf-8") + b"\r\n")
-        self._socket.send(
-            b"NICK " + bytes(self.nickname, encoding="utf-8") + b"\r\n")
-        self._socket.send(
-            b"JOIN #" + bytes(self.channel, encoding="utf-8") + b" \r\n")
-        self._connected = True
+        with self._connect_lock:
+            if self._connected:
+                return
+            raw = socket.create_connection((self.host, self.port),
+                                           timeout=CONNECT_TIMEOUT)
+            # checks the certificate and the host name before the token is sent
+            self._socket = ssl.create_default_context().wrap_socket(
+                raw, server_hostname=self.host)
+            self._socket.settimeout(None)
+            self._socket.send(
+                b"PASS " + bytes(self.oauth, encoding="utf-8") + b"\r\n")
+            self._socket.send(
+                b"NICK " + bytes(self.nickname, encoding="utf-8") + b"\r\n")
+            self._socket.send(
+                b"JOIN #" + bytes(self.channel, encoding="utf-8") + b" \r\n")
+            self._connected = True
         self.on_connect()
 
     def send_message(self, message):
@@ -37,13 +55,16 @@ class Twitch:
     def listen(self):
         readbuffer = ""
         MODT = False
-        if not self._connected:
-            self.connect()
+        wait = MIN_RECONNECT_WAIT
         self._running = True
         while self._running:
             try:
-                readbuffer = readbuffer + \
-                             self._socket.recv(1024).decode("utf-8")
+                if not self._connected:
+                    self.connect()
+                data = self._socket.recv(1024)
+                if not data:
+                    raise ConnectionError("Connection closed by the server")
+                readbuffer = readbuffer + data.decode("utf-8")
                 temp = readbuffer.split("\n")
                 readbuffer = temp.pop()
 
@@ -62,6 +83,7 @@ class Twitch:
                             for l in parts:
                                 if "End of /NAMES list" in l:
                                     MODT = True
+                                    wait = MIN_RECONNECT_WAIT
                             continue
                         if "QUIT" not in parts[1] and \
                                 "JOIN" not in parts[1] and \
@@ -73,17 +95,25 @@ class Twitch:
                             # Sets the username variable to the actual username
                             username = parts[1].split("!")[0]
                             self.on_message(username, message)
-            except socket.timeout:
-                self.on_error("Socket timeout")
-            except socket.error:
-                self.on_error("Socket error")
             except Exception as e:
+                if not self._running:
+                    break
                 self.on_error(str(e))
+                self._disconnect()
+                readbuffer = ""
+                MODT = False
+                LOG.info(f"Connecting again in {wait} seconds")
+                time.sleep(wait)
+                wait = min(wait * 2, MAX_RECONNECT_WAIT)
+
+    def _disconnect(self):
+        self._connected = False
+        if self._socket:
+            self._socket.close()
 
     def stop_listening(self):
         self._running = False
-        self._connected = False
-        self._socket.close()
+        self._disconnect()
 
     def on_connect(self):
         LOG.info("Connected to " + self.host)
@@ -94,6 +124,3 @@ class Twitch:
 
     def on_error(self, error):
         LOG.error(error)
-        self.stop_listening()
-        LOG.debug("Reconnecting...")
-        self.listen()
