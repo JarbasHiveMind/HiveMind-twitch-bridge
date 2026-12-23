@@ -9,7 +9,7 @@ see: ../readme.md
 
 With this bridge, the users of a Twitch chat talk to a HiveMind server.
 
-The bridge takes a chat message that contains a trigger tag.
+The bridge sends each chat message that contains a trigger tag to `hivemind-core`. It posts the spoken reply in the chat.
 
 ## Quickstart
 
@@ -17,23 +17,15 @@ The bridge takes a chat message that contains a trigger tag.
 uv pip install --prerelease=allow HiveMind-twitch-bridge
 ```
 
+The server must run, and it must have an agent. See [Server setup](setup.md).
+
 On the server, add a client for the bridge. The command makes the access key and the password:
 
 ```bash
 hivemind-core add-client --name twitch-bridge --allow recognizer_loop:utterance
 ```
 
-```text
-Database backend: SQLiteDB
-Credentials added to database!
-
-Node ID: 4
-Admin Privileges: False
-Friendly Name: twitch-bridge
-Access Key: ebb82633f97f175864e13d36ed354bdf
-Password: 26f63318a9b601fe2b434991e0f6e240
-Allowed Message Types: recognizer_loop:utterance
-```
+The command prints the node ID, the access key and the password of the client.
 
 On the bridge machine, start the bridge:
 
@@ -51,5 +43,5 @@ hivemind-twitch-bridge \
 | :--- | :--- |
 | [Twitch account](account.md) | The bot account, its token and who can reach the server |
 | [Server setup](setup.md) | The full path from the server to the first reply |
-| [Configuration](configuration.md) | Options, identity file, message flow |
+| [Configuration](configuration.md) | Options, identity file, message flow, container image |
 | [Troubleshooting](troubleshooting.md) | Errors and their repair |

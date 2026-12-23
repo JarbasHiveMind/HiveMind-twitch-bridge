@@ -1,6 +1,6 @@
 # Server setup
 <!-- agent-hint
-covers: the steps from a new server to the first reply in the chat
+covers: the steps from a server with no clients to the first reply in the chat
 source: twitch_bridge/__main__.py, twitch_bridge/__init__.py
 generated: no
 verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/setup.md | sort -u); do grep -qF -- "\"$f\"" twitch_bridge/__main__.py || case $f in --app|--shared|--name|--allow|--allow-weak-password|--access-key|--prerelease|--key|--password|--host|--port|--publish) ;; *) exit 1;; esac; done
@@ -17,17 +17,7 @@ On the server, add a client for the bridge. The command makes the access key and
 hivemind-core add-client --name twitch-bridge --allow recognizer_loop:utterance
 ```
 
-```text
-Database backend: SQLiteDB
-Credentials added to database!
-
-Node ID: 4
-Admin Privileges: False
-Friendly Name: twitch-bridge
-Access Key: ebb82633f97f175864e13d36ed354bdf
-Password: 26f63318a9b601fe2b434991e0f6e240
-Allowed Message Types: recognizer_loop:utterance
-```
+The command prints the node ID, the access key and the password of the client.
 
 On the bridge machine, start the bridge:
 
@@ -41,7 +31,9 @@ hivemind-twitch-bridge \
 
 ## Steps
 
-1. Install [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) on the server, then start it. Its documentation tells you how to select the agent that answers.
+1. Install [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) on the server, then start it. It needs Python 3.11 or later.
+
+   The agent behind the server answers the questions. With the default settings, the agent is [OpenVoiceOS](https://github.com/OpenVoiceOS), and `hivemind-core` connects to its message bus at `127.0.0.1:8181`. Start OpenVoiceOS first. With no agent, the chat gets no reply.
 
    ```bash
    uv pip install --prerelease=allow hivemind-core
@@ -76,16 +68,18 @@ hivemind-twitch-bridge \
      --host ws://192.168.1.100
    ```
 
-   Give `--host` on each start. The default is `wss://127.0.0.1`, and `hivemind-core` does not use TLS with its default settings. The bridge reads no host and no port from the identity file.
+   Give `--host` on each start. The default is `wss://127.0.0.1`, and `hivemind-core` does not use TLS with its default settings, so use `ws://`. The bridge reads no host and no port from the identity file.
 
 6. In the chat of the channel, write `@bot what time is it?`.
 
-To keep the key and the password off the command line, store them one time. Then start the bridge without `--access-key` and `--password`:
+To start the bridge without the key and the password on its command line, store them one time:
 
 ```bash
 hivemind-client --app twitch-bridge set-identity \
   --key "<access key>" --password "<password>" --host ws://192.168.1.100
 ```
+
+Then start the bridge without `--access-key` and `--password`. Give `--host` as before.
 
 ---
 [← Twitch account](account.md) · [Home](index.md) · [Configuration →](configuration.md)

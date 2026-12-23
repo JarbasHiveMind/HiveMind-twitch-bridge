@@ -18,13 +18,11 @@ Twitch chat (IRC)  <->  hivemind-twitch-bridge  <->  hivemind-core
 ## Known defects
 
 - A message that contains `:` arrives cut ([issue 50](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/50)).
-- A lost Twitch connection is not recovered, and the process continues to run ([issue 51](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/51)).
-- The bridge connects to Twitch without TLS, so the token travels in clear text ([issue 52](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/52)).
 
 ## Requirements
 
 - Python 3.10 or later.
-- A `hivemind-core` server that the bridge can reach.
+- A `hivemind-core` server that the bridge can reach, with an agent behind it.
 - A Twitch account for the bot, with a chat token. See [Twitch account](docs/account.md).
 
 ## Install
@@ -35,23 +33,15 @@ uv pip install --prerelease=allow HiveMind-twitch-bridge
 
 ## Quickstart
 
+The server must run, and it must have an agent. With the default settings, the agent is OpenVoiceOS on the server machine. With no agent, the chat gets no reply. [Server setup](docs/setup.md) gives the full path.
+
 On the server, add a client for the bridge. The command makes the access key and the password:
 
 ```bash
 hivemind-core add-client --name twitch-bridge --allow recognizer_loop:utterance
 ```
 
-```text
-Database backend: SQLiteDB
-Credentials added to database!
-
-Node ID: 4
-Admin Privileges: False
-Friendly Name: twitch-bridge
-Access Key: ebb82633f97f175864e13d36ed354bdf
-Password: 26f63318a9b601fe2b434991e0f6e240
-Allowed Message Types: recognizer_loop:utterance
-```
+The command prints the node ID, the access key and the password of the client.
 
 On the bridge machine, start the bridge:
 
@@ -63,7 +53,7 @@ hivemind-twitch-bridge \
   --host ws://192.168.1.100
 ```
 
-In the chat of the channel, write `@bot what time is it?`.
+Replace `192.168.1.100` with the address of your server. In the chat of the channel, write `@bot what time is it?`.
 
 ## Documentation
 
@@ -72,8 +62,9 @@ In the chat of the channel, write `@bot what time is it?`.
 | [Index](docs/index.md) | The reading order |
 | [Twitch account](docs/account.md) | The bot account, its token and who can reach the server |
 | [Server setup](docs/setup.md) | The full path from the server to the first reply |
-| [Configuration](docs/configuration.md) | Options, identity file, message flow |
+| [Configuration](docs/configuration.md) | Options, identity file, message flow, container image |
 | [Troubleshooting](docs/troubleshooting.md) | Errors and their repair |
+| [HiveMind community docs: Twitch Bridge](https://jarbashivemind.github.io/HiveMind-community-docs/integrations/twitch/) | The bridge as a part of the HiveMind mesh |
 
 ## License
 

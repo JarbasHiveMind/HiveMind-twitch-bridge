@@ -17,13 +17,15 @@ The bridge logs in to Twitch chat with a token. This page tells you what you mus
 4. Give the token to `--oauth` with the prefix `oauth:`. Give the login name of the account to `--nickname`.
 5. Give the channel name without `#` to `--channel`. The channel of the bot account works.
 
-If the token becomes public, revoke it and get a new one.
+If the token becomes public, revoke it and get another one.
 
-The bridge connects to `irc.twitch.tv` on port 6667 without TLS ([issue 52](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/52)). Use an account that you made only for the bot.
+The bridge connects to `irc.chat.twitch.tv` on port 6697 with TLS. It checks the certificate and the host name before it sends the token. Use an account that you made only for the bot.
 
 ## Test the token without a HiveMind server
 
-`examples/echobot.py` sends each chat message back to the channel. The installed package does not contain it, so get a checkout. Set `PASS` and `CHANNELNAME` in the file, then run it:
+`examples/echobot.py` posts `I am EchoBot` when it connects. Then it sends each chat message back to the channel. The installed package does not contain the file, so get a checkout.
+
+Set `PASS` and `CHANNELNAME` in the file. The file gives no login name, so the script logs in as `bot`. Add `nickname="your_bot_login"` to the `EchoBot(...)` call. Then run the script:
 
 ```bash
 git clone https://github.com/JarbasHiveMind/HiveMind-twitch-bridge
@@ -34,7 +36,7 @@ uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e .
 
 ## Who can reach the server
 
-Each person in the chat who writes a trigger tag can send utterances to your server. The command has no option to limit the persons.
+Each person in the chat who writes a trigger tag can send utterances to your server. The command has no option to limit the persons. All of them use the permissions of the one client of the bridge.
 
 ---
 [Home](index.md) · [Server setup →](setup.md)
