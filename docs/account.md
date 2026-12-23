@@ -23,14 +23,17 @@ The bridge connects to `irc.chat.twitch.tv` on port 6697 with TLS. It checks the
 
 ## Test the token without a HiveMind server
 
-`examples/echobot.py` posts `I am EchoBot` when it connects. Then it sends each chat message back to the channel. The installed package does not contain the file, so get a checkout.
-
-Set `PASS` and `CHANNELNAME` in the file. The file gives no login name, so the script logs in as `bot`. Add `nickname="your_bot_login"` to the `EchoBot(...)` call. Then run the script:
+`examples/echobot.py` posts `I am EchoBot` when it connects. Then it sends each chat message back to the channel. The installed package does not contain the file, so get a checkout:
 
 ```bash
 git clone https://github.com/JarbasHiveMind/HiveMind-twitch-bridge
 cd HiveMind-twitch-bridge
 uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e .
+```
+
+Set `PASS` and `CHANNELNAME` in `examples/echobot.py`. The file gives no login name, so the script logs in as `bot`. Add `nickname="your_bot_login"` to the `EchoBot(...)` call. Then run the script:
+
+```bash
 .venv/bin/python examples/echobot.py
 ```
 
