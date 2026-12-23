@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.8a1](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.8a1) (2026-12-23)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.7a1...0.0.8a1)
+
+**Merged pull requests:**
+
+- fix: connect to Twitch with TLS, recover a lost connection [\#55](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/pull/55) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.7a1](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.7a1) (2026-11-27)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.6a2...0.0.7a1)
@@ -66,20 +74,20 @@
 
 ## [0.0.3a8](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.3a8) (2026-08-15)
 
-[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a6...0.0.3a8)
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a7...0.0.3a8)
 
 **Merged pull requests:**
 
 - Update docker/login-action action to v4 [\#28](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/pull/28) ([renovate[bot]](https://github.com/apps/renovate))
 - Update docker/build-push-action action to v7 [\#27](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/pull/27) ([renovate[bot]](https://github.com/apps/renovate))
 
-## [0.0.3a6](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.3a6) (2026-08-15)
-
-[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a7...0.0.3a6)
-
 ## [0.0.3a7](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.3a7) (2026-08-15)
 
-[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a5...0.0.3a7)
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a6...0.0.3a7)
+
+## [0.0.3a6](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/tree/0.0.3a6) (2026-08-15)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/compare/0.0.3a5...0.0.3a6)
 
 **Merged pull requests:**
 
