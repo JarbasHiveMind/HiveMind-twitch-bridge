@@ -220,6 +220,14 @@ def test_a_partial_line_does_not_go_into_the_next_connection(server, twitch):
     assert server.lines.get(timeout=20) == "PONG tmi.twitch.tv"
 
 
+def test_colons_in_chat_are_preserved(server, twitch):
+    _listen(twitch)
+    server.expect_login()
+    for text in ("@bot what time is it: now", ":meet at 10:30: "):
+        server.chat(text)
+        assert twitch.messages.get(timeout=20) == ("alice", text)
+
+
 def test_a_long_line_with_multibyte_characters_is_complete(server, twitch, waits):
     # 1600 bytes: more than one read, and the first read ends inside a character
     text = "\N{GRINNING FACE}" * 400
