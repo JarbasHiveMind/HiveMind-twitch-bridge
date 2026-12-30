@@ -15,10 +15,6 @@ Twitch chat (IRC)  <->  hivemind-twitch-bridge  <->  hivemind-core
 
 ![The bridge logo](./twitch.png)
 
-## Known defects
-
-- A message that contains `:` arrives cut ([issue 50](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/50)).
-
 ## Requirements
 
 - Python 3.10 or later.

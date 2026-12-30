@@ -44,10 +44,6 @@ The log shows the error, for example `Connection closed by the server`, then `Co
 
 The bridge sets no time limit on a quiet connection. When the network drops without a close, the bridge can wait for a long time. Stop it and start it again.
 
-## A message arrives cut
-
-The bridge keeps only the text before the first `:`, and it also drops the character before the `:`. For example, `at 10:30 tell me` arrives as `at 1` ([issue 50](https://github.com/JarbasHiveMind/HiveMind-twitch-bridge/issues/50)).
-
 ## `NodeIdentity not set`
 
 The bridge has no access key or password. Give `--access-key` and `--password`, or store them with `hivemind-client --app twitch-bridge set-identity`.

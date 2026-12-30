@@ -85,8 +85,8 @@ class Twitch:
 
                 for line in temp:
                     line = line.decode("utf-8", errors="replace")
-                    # Splits the given string so we can work with it better
-                    parts = line.split(":")
+                    # In ":prefix PRIVMSG #channel :text", later colons belong to the text.
+                    parts = line.split(":", 2)
                     # Checks whether the message is PING because
                     # its a method of Twitch to check if you're afk
                     if parts[0].strip() == "PING":
@@ -104,13 +104,12 @@ class Twitch:
                                     MODT = True
                                     wait = MIN_RECONNECT_WAIT
                             continue
+                        if len(parts) < 3:
+                            continue
                         if "QUIT" not in parts[1] and \
                                 "JOIN" not in parts[1] and \
                                 "PART" not in parts[1]:
-                            try:
-                                message = parts[2][:len(parts[2]) - 1]
-                            except:
-                                continue
+                            message = parts[2].removesuffix("\r")
                             # Sets the username variable to the actual username
                             username = parts[1].split("!")[0]
                             self.on_message(username, message)
